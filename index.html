@@ -71,10 +71,21 @@ body.notree #tree{display:none}
 .tr.act{box-shadow:inset 3px 0 var(--acc)}
 .fd>.tr .tn{font-weight:650}
 .fd.open{background:color-mix(in srgb,#c08a12 9%,transparent);border-radius:10px;margin:3px 0;padding-bottom:4px}
-#tlist .fd>ul{margin-left:15px;padding-left:6px;border-left:2px solid color-mix(in srgb,#c08a12 70%,transparent)}
+#tlist{--tl:color-mix(in srgb,#c08a12 75%,transparent)}
+#tlist .fd>ul{margin-left:14px;padding-left:14px}
+#tlist .fd>ul>li{position:relative}
+#tlist .fd>ul>li::before{content:'';position:absolute;left:-14px;top:-3px;bottom:-3px;border-left:2px solid var(--tl);pointer-events:none}
+#tlist .fd>ul>li:last-child::before{bottom:auto;height:25px}
+#tlist .fd>ul>li::after{content:'';position:absolute;left:-14px;top:21px;width:16px;border-top:2px solid var(--tl);pointer-events:none}
+#tlist .fd>ul>li.dc::after{width:40px}
+#tlist .fd>ul>li.tnone::after{width:24px}
 .tsec{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:14px 8px 4px}
 .tnone{font-size:13px;font-style:italic;color:var(--mute);padding:8px 8px 8px 30px}
-.crumb{color:#8f887e}
+#dname{display:flex;align-items:baseline}
+#dname>*{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.crumb{color:#8f887e;flex:0 100 auto}
+#dname b{flex:0 1 auto}
+.dmeta{flex:0 1000 auto}
 .tr.drop{outline:2px dashed var(--acc);outline-offset:-2px}
 .tv{width:20px;flex:none;display:grid;place-items:center;color:var(--mute);transition:transform .15s}
 .tv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -94,6 +105,23 @@ body.notree #tree{display:none}
 .menu#rmenu{max-height:70vh;overflow:auto}
 .menu .mh{font-size:12px;color:var(--mute);padding:6px 12px 2px}
 .menu button.warn{color:var(--acc)}
+#cbar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));background:color-mix(in srgb,#1f6feb 12%,var(--panel));border-bottom:1px solid var(--line);font-size:14px;flex:none}
+#cbar[hidden]{display:none}
+#cbar button:not(.x){border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:38px;padding:0 12px;white-space:nowrap}
+#cbar button[aria-pressed=true]{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.cn{flex:1 1 180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cbar label{display:flex;align-items:center;gap:6px;color:var(--mute);white-space:nowrap}
+#cop{width:110px;accent-color:#1f6feb}
+.cs{display:flex;align-items:center;gap:4px;color:var(--mute)}
+#cbar .cs button{min-width:38px;padding:0}
+#csv{min-width:58px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ovw{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ovl{position:absolute}
+.ovl>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.page{isolation:isolate}
+body.tint .sheet{filter:url(#tR)}
+body.tint .ovl{filter:url(#tB);mix-blend-mode:multiply}
+body.aligning .page svg{cursor:move}
 @media(max-width:1199px){
   main{grid-template-columns:minmax(0,1fr) 330px}
   #tree{position:fixed;top:0;left:0;bottom:0;width:min(330px,92vw);z-index:16;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 30px rgba(0,0,0,.25);padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
@@ -197,7 +225,22 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   <button class="tool" id="bzo" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M16 16l4 4"/></svg></button>
   <button id="zl" title="Fit to width (0)">100%</button>
   <button class="tool" id="bzi" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M16 16l4 4"/></svg></button>
+  <span class="sep"></span>
+  <button class="tool" id="bcmp" title="Compare with another drawing" aria-label="Compare with another drawing" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="1"/><rect x="9" y="9" width="12" height="12" rx="1" stroke-dasharray="2.5 2"/></svg></button>
 </div>
+<div id="cbar" hidden role="toolbar" aria-label="Compare">
+  <span class="cn">On top: <b id="cname"></b></span>
+  <button id="calign" aria-pressed="true" title="Drag the top drawing to line it up (arrow keys nudge it)">Move top drawing</button>
+  <label>See-through <input id="cop" type="range" min="5" max="100" value="50" aria-label="How solid the top drawing is"></label>
+  <button id="ctint" aria-pressed="false" title="Bottom drawing red, top drawing blue: matching lines look dark">Colour differences</button>
+  <span class="cs">Size <button id="csm" aria-label="Make the top drawing smaller">−</button><output id="csv">100%</output><button id="csp" aria-label="Make the top drawing bigger">+</button></span>
+  <button id="creset" title="Put the top drawing back where it started">Reset</button>
+  <button class="x" id="cx" aria-label="Stop comparing">×</button>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="tR" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/></filter>
+  <filter id="tB" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1  0 0 0 1 0"/></filter>
+</svg>
 <main>
   <nav id="tree" aria-label="Drawings and folders">
     <div class="th"><h2>Drawings</h2><button id="bnf" title="New folder">+ Folder</button><button class="x" id="tclose" aria-label="Hide drawings">×</button></div>
@@ -282,7 +325,7 @@ async function saveNow() {
   {
     const el = $('#saved');
     try {
-      await idb.put('docs', {id: S.doc.id, name: S.doc.name, kind: S.doc.kind, anns: S.anns, pin: S.doc.pin, pages: S.pages.length, folder: S.doc.folder || null, updated: Date.now()});
+      await idb.put('docs', {id: S.doc.id, name: S.doc.name, kind: S.doc.kind, anns: S.anns, pin: S.doc.pin, pages: S.pages.length, folder: S.doc.folder || null, align: S.doc.align || null, updated: Date.now()});
       el.textContent = 'Saved'; el.title = 'Saved on this device';
     } catch { el.textContent = 'Not saved'; el.title = 'Not saved: browser storage is off' }
     renderTree();
@@ -303,7 +346,7 @@ async function openFile(f) {
   const id = name + '|' + buf.byteLength;
   let saved = null;
   try { saved = await idb.get('docs', id) } catch {}
-  const ok = await load({id, name: saved?.name || name, kind, bytes: buf, anns: saved?.anns || [], pin: saved?.pin || 0, folder: saved ? saved.folder || null : S.folder});
+  const ok = await load({id, name: saved?.name || name, kind, bytes: buf, anns: saved?.anns || [], pin: saved?.pin || 0, folder: saved ? saved.folder || null : S.folder, align: saved?.align || null});
   if (!ok) return;
   if (saved?.anns?.length) toast(`Welcome back: ${saved.anns.length} markups restored.`);
   try { await idb.put('files', {id, bytes: buf}) } catch {}
@@ -340,6 +383,7 @@ async function openProject(j) {
 async function load(d) {
   closeTB();
   if (pt_) await saveNow();
+  stopCompare();
   if (pdf) { pdf.destroy(); pdf = null }
   if (imgURL) { URL.revokeObjectURL(imgURL); imgURL = null }
   view.innerHTML = '<p class="msg">Opening…</p>';
@@ -374,7 +418,7 @@ function docTitle() {
   const s = S.doc.id === 'sample';
   const path = [];
   for (let f = L.folders.find(x => x.id === S.doc.folder); f && path.length < 20; f = L.folders.find(x => x.id === f.parent)) path.unshift(f.name);
-  $('#dname').innerHTML = `${path.length ? `<span class="crumb">${path.map(esc).join(' › ')} › </span>` : ''}<b>${esc(S.doc.name)}</b>${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}`;
+  $('#dname').innerHTML = `${path.length ? `<span class="crumb">${path.map(esc).join(' › ')} › </span>` : ''}<b>${esc(S.doc.name)}</b><span class="dmeta">${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}</span>`;
 }
 
 /* ---------- page layout & rendering ---------- */
@@ -393,8 +437,8 @@ function build() {
   S.pages.forEach((pg, i) => {
     const el = document.createElement('div');
     el.className = 'page'; el.dataset.i = i;
-    el.innerHTML = `<div class="sheet"></div><svg viewBox="0 0 ${pg.w} ${pg.h}" xmlns="http://www.w3.org/2000/svg"></svg>${S.pages.length > 1 ? `<span class="pno">Page ${i + 1}</span>` : ''}`;
-    Object.assign(pg, {i, el, svg: el.querySelector('svg'), sheet: el.querySelector('.sheet'), canvas: null, scale: 0});
+    el.innerHTML = `<div class="sheet"></div><div class="ovw"></div><svg viewBox="0 0 ${pg.w} ${pg.h}" xmlns="http://www.w3.org/2000/svg"></svg>${S.pages.length > 1 ? `<span class="pno">Page ${i + 1}</span>` : ''}`;
+    Object.assign(pg, {i, el, svg: el.querySelector('svg'), sheet: el.querySelector('.sheet'), ovw: el.querySelector('.ovw'), canvas: null, scale: 0});
     if (S.doc.kind === 'image') { const im = new Image(); im.src = imgURL; im.alt = ''; im.draggable = false; pg.sheet.append(im) }
     view.append(el); io.observe(el);
   });
@@ -404,11 +448,12 @@ function build() {
 }
 
 function layout() {
-  for (const pg of S.pages) { pg.el.style.width = pg.w * S.zoom + 'px'; pg.el.style.height = pg.h * S.zoom + 'px' }
+  for (const pg of S.pages) { pg.el.style.width = pg.w * S.zoom + 'px'; pg.el.style.height = pg.h * S.zoom + 'px'; placeOv(pg) }
   $('#zl').textContent = Math.round(S.zoom * 100) + '%';
 }
 
 async function paint(pg) {
+  paintOv(pg);
   if (!pdf || !pg.p) return;
   const dpr = devicePixelRatio || 1, max = 16e6;
   let s = S.zoom * dpr;
@@ -588,6 +633,7 @@ function cancelDrag() {
   const d = drag; drag = null;
   document.body.classList.remove('pan');
   if (d.mode === 'draw') { S.anns = S.anns.filter(a => a !== d.a); S.undo.pop(); drawPage(d.pg) }
+  else if (d.mode === 'ovl' && C) { C.dx = d.dx; C.dy = d.dy; S.pages.forEach(placeOv) }
   else if (d.mode === 'move' && d.moved) { Object.assign(d.a, d.o); S.undo.pop(); drawPage(d.pg) }
 }
 
@@ -618,6 +664,12 @@ view.addEventListener('pointerdown', e => {
   if (pinch) return;
   const pageEl = e.target.closest('.page');
   const pg = pageEl && S.pages[+pageEl.dataset.i], hit = e.target.closest('[data-id]');
+  if (C?.align && pg && e.button !== 1 && !space) {
+    closeTB(true);
+    drag = {mode: 'ovl', x: e.clientX, y: e.clientY, dx: C.dx, dy: C.dy, moved: false, id: e.pointerId};
+    document.body.classList.add('pan');
+    e.preventDefault(); return;
+  }
   const tool = e.pointerType === 'touch' && S.stylus ? 'select' : S.tool;
   if (!pg || e.button === 1 || space || (tool === 'select' && !hit)) {
     drag = {mode: 'pan', x: e.clientX, y: e.clientY, sl: view.scrollLeft, st: view.scrollTop, moved: false};
@@ -659,6 +711,11 @@ view.addEventListener('pointermove', e => {
     return;
   }
   if (!drag || e.pointerId !== drag.id) return;
+  if (drag.mode === 'ovl') {
+    if (!C) return;
+    C.dx = drag.dx + (e.clientX - drag.x) / S.zoom; C.dy = drag.dy + (e.clientY - drag.y) / S.zoom;
+    drag.moved = true; S.pages.forEach(placeOv); return;
+  }
   if (drag.mode === 'pan') {
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) drag.moved = true;
     view.scrollLeft = drag.sl - (e.clientX - drag.x); view.scrollTop = drag.st - (e.clientY - drag.y);
@@ -694,6 +751,7 @@ function endDrag(cancel) {
   if (cancel) return cancelDrag();
   const d = drag; drag = null;
   document.body.classList.remove('pan');
+  if (d.mode === 'ovl' && d.moved) saveAlign();
   if (d.mode === 'pan' && !d.moved && S.tool === 'select') select(null);
   if (d.mode === 'tap' && !d.moved) { if (d.tool === 'pin') placePin(d.pg, d.p); else textBox(d.pg, d.p) }
   if (d.mode === 'move') { if (d.moved) { renderList(); persist() } else openNotes() }
@@ -825,15 +883,23 @@ addEventListener('keydown', e => {
   if (k === '+' || k === '=') return setZoom(S.zoom * 1.25);
   if (k === '-') return setZoom(S.zoom / 1.25);
   if (k === '0') return fit();
+  if (C?.align && k.startsWith('arrow')) {
+    e.preventDefault();
+    const st = (e.shiftKey ? 10 : 1) / S.zoom;
+    if (k === 'arrowleft') C.dx -= st; if (k === 'arrowright') C.dx += st;
+    if (k === 'arrowup') C.dy -= st; if (k === 'arrowdown') C.dy += st;
+    S.pages.forEach(placeOv); saveAlign(); return;
+  }
   if (KEYS[k]) setTool(KEYS[k]);
 });
 addEventListener('keyup', e => { if (e.key === ' ') { space = false; document.body.classList.remove('pan') } });
 
 /* ---------- drawings & folders tree ---------- */
 const picker = $('#file');
-const pick = () => { picker.value = ''; picker.click() };
-picker.addEventListener('change', () => { const f = picker.files[0]; if (f) { closeTree(); openFile(f) } });
-$('#bopen').onclick = pick; $('#topen').onclick = pick;
+let pickCmp = false;
+const pick = (cmp = false) => { pickCmp = cmp; picker.value = ''; picker.click() };
+picker.addEventListener('change', () => { const f = picker.files[0]; if (!f) return; if (pickCmp) compareFile(f); else { closeTree(); openFile(f) } });
+$('#bopen').onclick = () => pick(); $('#topen').onclick = () => pick();
 $('#tsample').onclick = () => { closeTree(); loadSample() };
 
 const L = {docs: [], folders: []};
@@ -964,11 +1030,12 @@ function moveMenu(btn, id) {
     `<button data-a="to" data-to="${esc(i)}" style="padding-left:${12 + dep * 16}px"${(i || null) === cur ? ' aria-current="true" disabled' : ''}>${esc(n)}${(i || null) === cur ? ' (here now)' : ''}</button>`).join('')
     + (opts.length ? '' : B('nf', '+ New folder')), {kind: 'doc', id});
 }
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#rmenu,.tm')) rmenu.hidden = true }, true);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#rmenu,.tm,#bcmp')) rmenu.hidden = true }, true);
 
 rmenu.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const {kind, id} = rmenu.dataset, a = b.dataset.a;
+  if (a === 'cmp' || a === 'cmpfile') { rmenu.hidden = true; return a === 'cmp' ? startCompare(b.dataset.id) : pick(true) }
   if (a === 'move') return moveMenu($(`#tlist [data-d="${CSS.escape(id)}"] .tm`) || b, id);
   if (a === 'delf' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete the folder'; return }
   if (a === 'deld' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to remove it and its notes'; return }
@@ -1009,6 +1076,140 @@ const dropRow = e => e.dataTransfer?.types.includes('text/x-plan-doc') && e.targ
 tlist.addEventListener('dragover', e => { const r = dropRow(e); tlist.querySelectorAll('.drop').forEach(x => x !== r && x.classList.remove('drop')); if (r) { e.preventDefault(); r.classList.add('drop') } });
 tlist.addEventListener('dragleave', e => { if (!tlist.contains(e.relatedTarget)) tlist.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')) });
 tlist.addEventListener('drop', e => { const r = dropRow(e); if (!r) return; e.preventDefault(); r.classList.remove('drop'); moveDoc(e.dataTransfer.getData('text/x-plan-doc'), r.parentElement.dataset.f || null) });
+
+/* ---------- compare: a second drawing on top, see-through, draggable ---------- */
+let C = null;
+const ovPage = pg => C && C.pages[pg.i];
+const ovK = pg => pg.w / ovPage(pg).w * C.s;
+function placeOv(pg) {
+  if (!pg.ovw) return;
+  const o = ovPage(pg);
+  if (!o) { if (pg.ovw.firstChild) pg.ovw.replaceChildren(); return }
+  let el = pg.ovw.firstChild;
+  if (!el) {
+    el = document.createElement('div'); el.className = 'ovl'; pg.ovw.append(el);
+    if (C.kind === 'image') { const im = new Image(); im.src = C.url; im.alt = ''; im.draggable = false; el.append(im) }
+    else if (o.canvas) el.append(o.canvas);
+  }
+  const z = S.zoom, k = ovK(pg);
+  Object.assign(el.style, {left: C.dx * z + 'px', top: C.dy * z + 'px', width: o.w * k * z + 'px', height: o.h * k * z + 'px', opacity: C.op});
+}
+async function paintOv(pg) {
+  const o = ovPage(pg);
+  if (!o || !o.p || !pg.ovw) return;
+  const c0 = C, dpr = devicePixelRatio || 1, max = 12e6;
+  let s = S.zoom * ovK(pg) * dpr;
+  if (o.w * o.h * s * s > max) s = Math.sqrt(max / (o.w * o.h));
+  if (o.canvas && Math.abs(o.scale - s) / s < .1) return;
+  o.task?.cancel();
+  const vp = o.p.getViewport({scale: s}), c = document.createElement('canvas');
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const task = o.p.render({canvasContext: c.getContext('2d'), viewport: vp});
+  o.task = task;
+  try { await task.promise } catch { return }
+  if (o.task !== task || C !== c0) return;
+  o.task = null; o.canvas = c; o.scale = s;
+  pg.ovw.querySelector('.ovl')?.replaceChildren(c);
+}
+function drawOv() { S.pages.forEach(pg => { placeOv(pg); if (pg.vis) paintOv(pg) }) }
+function syncCbar() {
+  $('#cbar').hidden = !C;
+  $('#bcmp').setAttribute('aria-pressed', !!C);
+  document.body.classList.toggle('aligning', !!C?.align);
+  document.body.classList.toggle('tint', !!C?.tint);
+  if (!C) return;
+  $('#cname').textContent = C.name;
+  $('#calign').setAttribute('aria-pressed', C.align);
+  $('#ctint').setAttribute('aria-pressed', C.tint);
+  $('#cop').value = Math.round(C.op * 100);
+  $('#csv').textContent = (C.s * 100).toFixed(1) + '%';
+}
+function saveAlign() {
+  if (!C || !S.doc) return;
+  S.doc.align = {...(S.doc.align || {}), [C.id]: {dx: r1(C.dx * 10) / 10, dy: r1(C.dy * 10) / 10, s: C.s, op: C.op, tint: C.tint}};
+  persist();
+}
+async function openOverlay(d) {
+  stopCompare();
+  const c = {id: d.id, name: d.name, kind: d.kind, pages: [], dx: 0, dy: 0, s: 1, op: .5, tint: false, align: true};
+  try {
+    if (d.kind === 'pdf') {
+      c.pdf = await pdfjsLib.getDocument({data: new Uint8Array(d.bytes.slice(0)), isEvalSupported: false}).promise;
+      for (let i = 1; i <= Math.min(c.pdf.numPages, S.pages.length); i++) {
+        const p = await c.pdf.getPage(i), vp = p.getViewport({scale: 1});
+        c.pages.push({w: vp.width, h: vp.height, p});
+      }
+    } else {
+      c.url = URL.createObjectURL(new Blob([d.bytes]));
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = c.url });
+      c.pages.push({w: im.naturalWidth, h: im.naturalHeight});
+    }
+  } catch { c.pdf?.destroy(); if (c.url) URL.revokeObjectURL(c.url); toast('That drawing couldn’t be opened for comparing.'); return false }
+  const saved = S.doc?.align?.[d.id];
+  if (saved) Object.assign(c, {dx: num(saved.dx), dy: num(saved.dy), s: num(saved.s) || 1, op: Math.min(1, Math.max(.05, num(saved.op) || .5)), tint: !!saved.tint});
+  C = c; syncCbar(); drawOv();
+  const a = S.pages[0], b = C.pages[0];
+  if (saved) toast('Comparing. Your last alignment for these two drawings is restored.');
+  else if (Math.abs(a.w / a.h - b.w / b.h) > .01) toast('These drawings have different proportions. Drag the top one and use Size to line them up.', 5000);
+  else toast('Comparing. Drag the top drawing to line it up; the slider changes how see-through it is.', 4500);
+  return true;
+}
+function stopCompare() {
+  if (!C) return;
+  const c = C; C = null;
+  if (drag?.mode === 'ovl') { drag = null; document.body.classList.remove('pan') }
+  c.pages.forEach(o => o.task?.cancel());
+  c.pdf?.destroy(); if (c.url) URL.revokeObjectURL(c.url);
+  S.pages.forEach(pg => pg.ovw?.replaceChildren());
+  syncCbar();
+}
+async function startCompare(id) {
+  try {
+    const m = await idb.get('docs', id), f = await idb.get('files', id);
+    if (m && f) return openOverlay({id, name: m.name, kind: m.kind, bytes: f.bytes});
+    toast('That file is missing from this device. Open it again first.');
+  } catch { toast('Couldn’t open that drawing.') }
+}
+async function compareFile(f) {
+  const name = f.name || 'drawing', buf = await f.arrayBuffer();
+  const kind = (/pdf/i.test(f.type) || /\.pdf$/i.test(name)) ? 'pdf' : (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif)$/i.test(name)) ? 'image' : null;
+  if (!kind) return toast('Compare works with PDF, PNG or JPG files.');
+  const id = name + '|' + buf.byteLength;
+  if (id === S.doc?.id) return toast('That’s the drawing you already have open. Pick the other version.');
+  if (!await openOverlay({id, name, kind, bytes: buf})) return;
+  try {   /* keep the other version in the library, next to this drawing */
+    if (!await idb.get('docs', id)) {
+      await idb.put('files', {id, bytes: buf});
+      await idb.put('docs', {id, name, kind, anns: [], pin: 0, pages: C.pdf ? C.pdf.numPages : 1, folder: S.doc?.folder || null, updated: Date.now()});
+      renderTree();
+    }
+  } catch {}
+}
+
+$('#bcmp').onclick = e => {
+  if (C) return stopCompare();
+  if (!rmenu.hidden && rmenu.dataset.kind === 'cmp') { rmenu.hidden = true; return }
+  const path = d => { const p = []; for (let f = folderOf(d.folder); f && p.length < 20; f = folderOf(f.parent)) p.unshift(f.name); return p.join(' › ') };
+  const list = L.docs.filter(d => d.id !== S.doc?.id).sort((a, b) => ((b.folder || null) === (S.doc?.folder || null)) - ((a.folder || null) === (S.doc?.folder || null)) || byName(a, b));
+  rowMenu(e.currentTarget, '<div class="mh">Put on top to compare</div>'
+    + list.map(d => `<button data-a="cmp" data-id="${esc(d.id)}">${esc(d.name)}${path(d) ? `<small style="display:block;color:var(--mute);font-size:12px;line-height:1.1;margin-top:-6px">${esc(path(d))}</small>` : ''}</button>`).join('')
+    + B('cmpfile', 'Open another file…'), {kind: 'cmp', id: ''});
+};
+$('#cx').onclick = () => stopCompare();
+$('#calign').onclick = () => { if (C) { C.align = !C.align; syncCbar() } };
+$('#ctint').onclick = () => { if (C) { C.tint = !C.tint; syncCbar(); saveAlign() } };
+$('#cop').addEventListener('input', e => { if (C) { C.op = e.target.value / 100; S.pages.forEach(placeOv) } });
+$('#cop').addEventListener('change', saveAlign);
+function resizeOv(f) {
+  if (!C) return;
+  const pg = S.pages[0], o = C.pages[0], k = ovK(pg), cx = C.dx + o.w * k / 2, cy = C.dy + o.h * k / 2;
+  C.s = Math.min(4, Math.max(.25, Math.round(C.s * f * 1000) / 1000));
+  const k2 = ovK(pg); C.dx = cx - o.w * k2 / 2; C.dy = cy - o.h * k2 / 2;
+  syncCbar(); drawOv(); saveAlign();
+}
+$('#csm').onclick = () => resizeOv(1 / 1.005);
+$('#csp').onclick = () => resizeOv(1.005);
+$('#creset').onclick = () => { if (C) { C.dx = 0; C.dy = 0; C.s = 1; syncCbar(); drawOv(); saveAlign() } };
 
 /* ---------- exports ---------- */
 const base = () => S.doc.name.replace(/\.[a-z0-9]+$/i, '').replace(/[\\/:*?"<>|]+/g, '-');
