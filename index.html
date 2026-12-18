@@ -119,6 +119,32 @@ body.notree #tree{display:none}
 .ovl{position:absolute}
 .ovl>*{position:absolute;inset:0;width:100%;height:100%;display:block}
 .page{isolation:isolate}
+.page[hidden]{display:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:14;display:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:1199px){body.tree #scrim{display:block}}
+@media(max-width:1000px){body.notes #scrim{display:block}}
+@media(prefers-reduced-motion:no-preference){#scrim{animation:fadein .2s}}
+@keyframes fadein{from{opacity:0}}
+.pgx[hidden]{display:none}
+#bpages{border:1px solid var(--line);background:none;border-radius:8px;height:38px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+#bpages[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:40}
+.ov[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;width:min(920px,100%);max-height:92vh;display:flex;flex-direction:column;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ch{display:flex;align-items:center;gap:8px}.ch h2{flex:1;margin:0;font-size:22px}
+.ppbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.card button:not(.x):not(.pt){min-height:42px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 14px;color:var(--ink)}
+.card .pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.card .pri:disabled{opacity:.45}
+#ppgrid{display:grid;align-items:end;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;overflow:auto;min-height:0;flex:1;padding:4px;margin:0 -4px 14px}
+.pt{position:relative;border:0;background:none;padding:6px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-size:13px}
+.pt .pth{width:100%;aspect-ratio:var(--ar,.75);background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.15);border-radius:3px;overflow:hidden;display:grid;place-items:center}
+.pt canvas{width:100%;height:100%;display:block}
+.pt[aria-pressed=true] .pth{box-shadow:0 0 0 3px var(--acc),0 2px 8px rgba(0,0,0,.15)}
+.pt[aria-pressed=true]::after{content:'✓';position:absolute;top:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.pt.cur .pth{box-shadow:0 0 0 3px #1f6feb}
+.pt:hover .pth{filter:brightness(.96)}
+.fa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 body.tint .sheet{filter:url(#tR)}
 body.tint .ovl{filter:url(#tB);mix-blend-mode:multiply}
 body.aligning .page svg{cursor:move}
@@ -225,6 +251,10 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   <button class="tool" id="bzo" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M16 16l4 4"/></svg></button>
   <button id="zl" title="Fit to width (0)">100%</button>
   <button class="tool" id="bzi" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M16 16l4 4"/></svg></button>
+  <span class="sep pgx" hidden></span>
+  <button class="tool pgx" id="bprev" hidden title="Previous page" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="bpages" class="pgx" hidden title="Choose a page to work on" aria-haspopup="dialog">Pages</button>
+  <button class="tool pgx" id="bnext" hidden title="Next page" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <span class="sep"></span>
   <button class="tool" id="bcmp" title="Compare with another drawing" aria-label="Compare with another drawing" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="1"/><rect x="9" y="9" width="12" height="12" rx="1" stroke-dasharray="2.5 2"/></svg></button>
 </div>
@@ -259,6 +289,16 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   </aside>
 </main>
 <div class="menu" id="rmenu" hidden></div>
+<div id="scrim" aria-hidden="true"></div>
+<div id="pp" class="ov" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pph">
+    <div class="ch"><h2 id="pph">Choose pages</h2><button class="x" id="ppx" aria-label="Close">×</button></div>
+    <p class="mute" id="ppsub"></p>
+    <div class="ppbar" id="ppbar"><button id="ppall">Select all</button><button id="ppnone">Clear</button><label class="chk"><input type="checkbox" id="ppsep"> Make each page its own drawing</label></div>
+    <div id="ppgrid"></div>
+    <div class="fa"><button id="ppcancel">Cancel</button><button id="ppgo" class="pri">Import</button></div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <input type="file" id="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.json,application/pdf,image/*,application/json">
 
@@ -346,6 +386,16 @@ async function openFile(f) {
   const id = name + '|' + buf.byteLength;
   let saved = null;
   try { saved = await idb.get('docs', id) } catch {}
+  if (kind === 'pdf' && !saved && window.pdfjsLib) {
+    let tmp = null;
+    try { tmp = await pdfjsLib.getDocument({data: new Uint8Array(buf.slice(0)), isEvalSupported: false}).promise } catch {}
+    if (tmp && tmp.numPages > 1) {
+      const n = tmp.numPages, choice = await pagePicker({mode: 'import', pdf: tmp, name});
+      tmp.destroy();
+      if (!choice) return;
+      if (choice.pages.length < n || choice.separate) return importPages(name, buf, choice);
+    } else tmp?.destroy();
+  }
   const ok = await load({id, name: saved?.name || name, kind, bytes: buf, anns: saved?.anns || [], pin: saved?.pin || 0, folder: saved ? saved.folder || null : S.folder, align: saved?.align || null});
   if (!ok) return;
   if (saved?.anns?.length) toast(`Welcome back: ${saved.anns.length} markups restored.`);
@@ -408,9 +458,9 @@ async function load(d) {
     toast(e.message?.includes('password') ? 'That PDF is password-protected.' : 'That file couldn’t be opened.');
     return false;
   }
-  S.doc = d; S.anns = d.anns; S.pages = pages; S.undo = []; S.redo = []; S.sel = null;
+  S.doc = d; S.anns = d.anns; S.pages = pages; S.undo = []; S.redo = []; S.sel = null; S.only = null;
   if (d.id !== 'sample') lsSet('pm-last', d.id); else lsSet('pm-last', 'sample');
-  build(); fit(); renderTree();
+  build(); fit(); renderTree(); syncPages();
   return true;
 }
 
@@ -486,9 +536,11 @@ function setZoom(z, cx, cy) {
 }
 function fit() {
   S.fitted = true;
-  const w = Math.max(...S.pages.map(p => p.w));
+  const vis = S.only != null && S.pages[S.only] ? [S.pages[S.only]] : S.pages;
+  const w = Math.max(...vis.map(p => p.w));
   const pad = innerWidth < 760 ? 24 : 48;
   S.zoom = Math.max(.05, (view.clientWidth - pad) / w);
+  if (vis.length === 1 && S.pages.length > 1) S.zoom = Math.max(.05, Math.min(S.zoom, (view.clientHeight - 70) / vis[0].h));
   layout(); view.scrollTop = 0; view.scrollLeft = 0;
   S.pages.forEach(p => p.vis && paint(p));
 }
@@ -558,6 +610,7 @@ const find = id => S.anns.find(a => a.id === id);
 function select(id, reveal) {
   S.sel = id || null;
   S.pages.forEach(drawPage); renderList(); renderEditor();
+  if (reveal && id && S.only != null && find(id) && find(id).page !== S.only) showPage(find(id).page);
   if (reveal && id) {
     const a = find(id), el = a && S.pages[a.page]?.svg.querySelector(`[data-id="${CSS.escape(id)}"]`);
     el?.scrollIntoView({block: 'center', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -1076,6 +1129,131 @@ const dropRow = e => e.dataTransfer?.types.includes('text/x-plan-doc') && e.targ
 tlist.addEventListener('dragover', e => { const r = dropRow(e); tlist.querySelectorAll('.drop').forEach(x => x !== r && x.classList.remove('drop')); if (r) { e.preventDefault(); r.classList.add('drop') } });
 tlist.addEventListener('dragleave', e => { if (!tlist.contains(e.relatedTarget)) tlist.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')) });
 tlist.addEventListener('drop', e => { const r = dropRow(e); if (!r) return; e.preventDefault(); r.classList.remove('drop'); moveDoc(e.dataTransfer.getData('text/x-plan-doc'), r.parentElement.dataset.f || null) });
+
+/* ---------- pages: choose pages on import, work on one page at a time ---------- */
+const pp = $('#pp'), ppgrid = $('#ppgrid');
+let ppDone = null;
+const pageLabel = g => {
+  const r = []; let a = g[0], b = g[0];
+  for (const x of [...g.slice(1), null]) { if (x === b + 1) { b = x; continue } r.push(a === b ? `${a + 1}` : `${a + 1}–${b + 1}`); a = b = x }
+  return (g.length === 1 ? 'p. ' : 'pp. ') + r.join(', ');
+};
+function pagePicker({mode, pdf: doc, name, current}) {
+  ppDone?.(null);
+  const n = doc.numPages, imp = mode === 'import', sel = new Set(imp ? [...Array(n).keys()] : []);
+  $('#pph').textContent = imp ? 'Choose pages to import' : 'Go to page';
+  $('#ppsub').textContent = imp ? `${name} has ${n} pages. Tap pages to leave them out or put them back.` : 'Tap a page to work on it on its own.';
+  $('#ppbar').hidden = !imp; $('#ppsep').checked = false;
+  $('#ppgo').textContent = imp ? '' : 'Show all pages'; $('#ppgo').hidden = false;
+  const sync = () => {
+    ppgrid.querySelectorAll('.pt').forEach(b => imp && b.setAttribute('aria-pressed', sel.has(+b.dataset.i)));
+    if (imp) { const k = sel.size, sep = $('#ppsep').checked; $('#ppgo').disabled = !k; $('#ppgo').textContent = !k ? 'Choose a page' : sep && k > 1 ? `Import as ${k} drawings` : `Import ${k === n ? 'all ' : ''}${k} page${k > 1 ? 's' : ''}` }
+  };
+  ppgrid.innerHTML = Array.from({length: n}, (_, i) => `<button class="pt${!imp && i === current ? ' cur' : ''}" data-i="${i}"${imp ? ' aria-pressed="true"' : ''} aria-label="Page ${i + 1}"><span class="pth"></span>Page ${i + 1}</button>`).join('');
+  /* thumbnails: render the ones in view, one at a time */
+  let alive = true, queue = [], busy = false;
+  const pump = async () => {
+    if (busy) return; busy = true;
+    while (alive && queue.length) {
+      const b = queue.shift(), i = +b.dataset.i;
+      try {
+        const p = await doc.getPage(i + 1), v1 = p.getViewport({scale: 1}), s = 150 * (devicePixelRatio || 1) / v1.width;
+        const vp = p.getViewport({scale: s}), c = document.createElement('canvas');
+        c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        b.style.setProperty('--ar', v1.width / v1.height);
+        await p.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+        if (alive) b.querySelector(".pth").replaceChildren(c);
+      } catch {}
+    }
+    busy = false;
+  };
+  const tio = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { tio.unobserve(e.target); queue.push(e.target) } pump() }, {root: ppgrid, rootMargin: '300px'});
+  ppgrid.querySelectorAll('.pt').forEach(b => tio.observe(b));
+  doc.getPage(1).then(p => { const v = p.getViewport({scale: 1}); ppgrid.style.setProperty('--ar', v.width / v.height) }).catch(() => {});
+  pp.hidden = false; sync();
+  setTimeout(() => ($('#ppgo').disabled ? $('#ppx') : $('#ppgo')).focus(), 50);
+  if (!imp) ppgrid.querySelector('.cur')?.scrollIntoView({block: 'center'});
+  return new Promise(res => {
+    ppDone = v => { alive = false; tio.disconnect(); ppDone = null; pp.hidden = true; ppgrid.innerHTML = ''; ppgrid.onclick = $('#ppgo').onclick = $('#ppall').onclick = $('#ppnone').onclick = $('#ppsep').onchange = null; res(v) };
+    ppgrid.onclick = e => {
+      const b = e.target.closest('.pt'); if (!b) return;
+      const i = +b.dataset.i;
+      if (!imp) return ppDone({page: i});
+      sel.has(i) ? sel.delete(i) : sel.add(i); sync();
+    };
+    $('#ppall').onclick = () => { for (let i = 0; i < n; i++) sel.add(i); sync() };
+    $('#ppnone').onclick = () => { sel.clear(); sync() };
+    $('#ppsep').onchange = sync;
+    $('#ppgo').onclick = () => imp ? ppDone({pages: [...sel].sort((a, b) => a - b), separate: $('#ppsep').checked}) : ppDone({page: null});
+  });
+}
+$('#ppx').onclick = $('#ppcancel').onclick = () => ppDone?.(null);
+pp.addEventListener('click', e => { if (e.target === pp) ppDone?.(null) });
+
+async function extractPages(buf, g) {
+  const src = await PDFLib.PDFDocument.load(buf, {ignoreEncryption: true});
+  const out = await PDFLib.PDFDocument.create();
+  (await out.copyPages(src, g)).forEach(p => out.addPage(p));
+  return (await out.save()).slice().buffer;
+}
+async function importPages(name, buf, {pages, separate}) {
+  const base = name.replace(/\.pdf$/i, ''), groups = separate ? pages.map(p => [p]) : [pages];
+  toast(groups.length > 1 ? `Adding ${groups.length} drawings…` : 'Importing…', 0);
+  let first = null;
+  for (const g of groups) {
+    const id = `${name}|${buf.byteLength}|${g.join(',')}`;
+    try {
+      if (!await idb.get('docs', id)) {
+        const bytes = await extractPages(buf, g);
+        await idb.put('files', {id, bytes});
+        await idb.put('docs', {id, name: `${base} (${pageLabel(g)}).pdf`, kind: 'pdf', anns: [], pin: 0, pages: g.length, folder: S.folder, updated: Date.now()});
+      }
+      first ??= id;
+    } catch {
+      toast('Those pages couldn’t be taken out of this PDF, so the whole file was opened.', 5000);
+      return load({id: name + '|' + buf.byteLength, name, kind: 'pdf', bytes: buf, anns: [], pin: 0, folder: S.folder}).then(ok => { if (ok) { idb.put('files', {id: name + '|' + buf.byteLength, bytes: buf}).catch(() => {}); persist() } });
+    }
+  }
+  const m = await idb.get('docs', first), f = await idb.get('files', first);
+  await load({...m, bytes: f.bytes});
+  renderTree();
+  const where = folderOf(S.folder)?.name;
+  toast(groups.length > 1 ? `${groups.length} drawings added${where ? ' to ' + where : ''}. Find them in Drawings.` : `Imported ${pageLabel(pages)}.`);
+}
+
+/* one page at a time */
+function syncPages() {
+  const many = S.pages.length > 1;
+  document.querySelectorAll('.pgx').forEach(x => x.hidden = !many);
+  if (!many) return;
+  const one = S.only != null;
+  $('#bprev').hidden = $('#bnext').hidden = !one;
+  $('#bpages').textContent = one ? `Page ${S.only + 1} of ${S.pages.length}` : `${S.pages.length} pages`;
+  $('#bpages').setAttribute('aria-pressed', one);
+  $('#bprev').disabled = !one || S.only === 0;
+  $('#bnext').disabled = !one || S.only === S.pages.length - 1;
+}
+function showPage(i) {
+  closeTB(true);
+  S.only = i == null ? null : Math.max(0, Math.min(S.pages.length - 1, i));
+  S.pages.forEach(pg => { pg.el.hidden = S.only != null && pg.i !== S.only; if (pg.el.querySelector('.pno')) pg.el.querySelector('.pno').hidden = S.only != null });
+  syncPages(); fit();
+}
+$('#bprev').onclick = () => showPage(S.only - 1);
+$('#bnext').onclick = () => showPage(S.only + 1);
+$('#bpages').onclick = async () => {
+  if (!pdf) return;
+  const r = await pagePicker({mode: 'go', pdf, current: S.only ?? -1});
+  if (r) showPage(r.page);
+};
+
+/* tapping outside an open side panel closes it */
+$('#scrim').addEventListener('click', () => { document.body.classList.remove('notes', 'tree'); $('#btree').setAttribute('aria-expanded', treeShown()) });
+addEventListener('keydown', e => {
+  if (!pp.hidden && e.key !== 'Tab') { if (e.key === 'Escape') ppDone?.(null); if (e.key === 'Escape' || !e.target.closest('button,input')) e.stopImmediatePropagation(); return }
+  if (e.key !== 'Escape') return;
+  if (document.body.matches('.notes,.tree') && !e.target.closest('input,textarea')) { document.body.classList.remove('notes', 'tree'); $('#btree').setAttribute('aria-expanded', treeShown()) }
+}, true);
 
 /* ---------- compare: a second drawing on top, see-through, draggable ---------- */
 let C = null;
