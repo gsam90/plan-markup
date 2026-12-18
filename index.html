@@ -31,11 +31,14 @@ button{-webkit-tap-highlight-color:transparent}
 .menu button{display:block;width:100%;text-align:left;border:0;background:none;min-height:46px;padding:0 12px;border-radius:8px}
 .menu button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 #bnotes,#nclose{display:none}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:4px}
+.brand{white-space:nowrap;flex:none;font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:4px}
 .brand i{font-style:normal;color:#ff6a4d}
 #dname{flex:1 1 160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bdb6ac;font-size:14px}
 #dname b{color:#ece8e2;font-weight:600}
-#saved{font-size:13px;color:#8f887e;white-space:nowrap}
+#saved{font-size:13px;color:#8f887e;white-space:nowrap;flex:none;min-width:4.5em}
+@media(min-width:761px){header{flex-wrap:nowrap}}
+#btree{padding:0 10px;display:grid;place-items:center}
+#btree svg,.ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header button{background:transparent;border:1px solid #3f3a34;border-radius:8px;min-height:40px;padding:0 12px;white-space:nowrap}
 header button:hover{border-color:#6d665d}
 header .pri{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -53,7 +56,45 @@ header .pri:hover{border-color:#e8573c;background:#d8432a}
 #tools label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);flex:none}
 #width{width:90px;accent-color:var(--acc)}
 #zl{min-width:52px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;border:0;background:none;height:44px;flex:none}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) 330px;min-height:0}
+#tree{width:270px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+body.notree #tree{display:none}
+.th{display:flex;align-items:center;gap:6px;padding:14px 10px 8px 14px}
+.th h2{flex:1;margin:0;font-size:20px;line-height:1.1}
+.th button:not(.x),.tf button{border:1px solid var(--line);background:none;border-radius:8px;min-height:38px;padding:0 10px;font-size:14px}
+#tclose{display:none}
+#tlist{list-style:none;margin:0;padding:4px 6px 12px;overflow:auto;flex:1}
+#tlist ul{list-style:none;margin:0;padding:0}
+.tr{display:flex;align-items:center;gap:6px;min-height:44px;border-radius:8px;padding-right:2px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tr.cur{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.tr.act .tn{font-weight:700}
+.tr.drop{outline:2px dashed var(--acc);outline-offset:-2px}
+.tv{width:20px;flex:none;display:grid;place-items:center;color:var(--mute);transition:transform .15s}
+.tv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.open>.tr .tv{transform:rotate(90deg)}
+.ti{flex:none;display:grid;place-items:center;color:var(--mute)}
+.fd>.tr .ti{color:#c08a12}
+.tn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.tn small{display:block;font-size:12px;color:var(--mute);line-height:1.2}
+.tc{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tm{border:0;background:none;width:36px;height:36px;border-radius:8px;color:var(--mute);font-size:18px;line-height:1;flex:none}
+.tm:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.tr input{flex:1;font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--acc);border-radius:6px;background:var(--panel);color:var(--ink)}
+.fd:not(.open)>ul{display:none}
+.tempty{padding:10px 12px;color:var(--mute);font-size:14px}
+.tf{border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tf .mute{margin:0;font-size:12px;flex:1 1 100%}
+.menu#rmenu{max-height:70vh;overflow:auto}
+.menu .mh{font-size:12px;color:var(--mute);padding:6px 12px 2px}
+.menu button.warn{color:var(--acc)}
+@media(max-width:1199px){
+  main{grid-template-columns:minmax(0,1fr) 330px}
+  #tree{position:fixed;top:0;left:0;bottom:0;width:min(330px,92vw);z-index:16;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 30px rgba(0,0,0,.25);padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
+  body.notree #tree{display:flex}
+  body.tree #tree{transform:none}
+  #tclose{display:inline-block}
+}
 #view{overflow:auto;background:var(--well);position:relative;padding:8px 24px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain;touch-action:none}
 .page{position:relative;margin:28px auto 0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 24px rgba(0,0,0,.12)}
 .sheet{position:absolute;inset:0;overflow:hidden}
@@ -96,17 +137,7 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
 .it.done .tx{text-decoration:line-through;color:var(--mute)}
 .it input{width:22px;height:22px;margin:4px;accent-color:var(--acc)}
 .empty{padding:18px 10px;color:var(--mute)}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:20}
-.ov[hidden]{display:none}
-.card{background:var(--panel);color:var(--ink);border-radius:14px;width:min(560px,100%);max-height:85vh;overflow:auto;padding:20px}
-.ch{display:flex;align-items:center}.ch h2{flex:1;margin:0;font-size:24px}
 .mute{color:var(--mute);margin:6px 0 14px}
-#flist{list-style:none;padding:0;margin:0 0 16px}
-#flist li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
-#flist li div{flex:1}#flist small{display:block;color:var(--mute);font-size:13px}
-.card button{min-height:42px;border-radius:8px;border:1px solid var(--line);background:none;padding:0 14px}
-.card .pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.fa{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(max-width:1000px){
@@ -119,11 +150,12 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
 }
 @media(max-width:760px){#saved,.wl,.brand{display:none}#view{padding:4px 12px calc(16px + env(safe-area-inset-bottom))}}
 @media(max-height:560px){header{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}header button{min-height:36px}.brand,#saved{display:none}#tools{padding-top:0;padding-bottom:0}#tools .tool{height:40px}}
-@media(prefers-reduced-motion:reduce){#toast,aside{transition:none}}
+@media(prefers-reduced-motion:reduce){#toast,aside,#tree,.tv{transition:none}}
 </style>
 </head>
 <body data-tool="select">
 <header>
+  <button id="btree" title="Your drawings and folders" aria-label="Show drawings and folders" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
   <span class="brand">Plan <i>markup</i></span>
   <span id="dname">Loading…</span>
   <span id="saved"></span>
@@ -132,7 +164,7 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   <button id="bnotes" aria-label="Show notes">Notes</button>
   <button id="bmore" aria-label="More" aria-haspopup="true">More</button>
   <div class="menu" id="menu" hidden>
-    <button id="bfiles">Your drawings</button>
+    <button id="bfiles">Drawings and folders</button>
     <button id="bsave" hidden>Save project file</button>
     <button id="bcsv" hidden>Export notes as CSV</button>
   </div>
@@ -161,6 +193,11 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   <button class="tool" id="bzi" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M16 16l4 4"/></svg></button>
 </div>
 <main>
+  <nav id="tree" aria-label="Drawings and folders">
+    <div class="th"><h2>Drawings</h2><button id="bnf" title="New folder">+ Folder</button><button class="x" id="tclose" aria-label="Hide drawings">×</button></div>
+    <ul id="tlist" role="tree" aria-label="Folders and drawings"></ul>
+    <div class="tf"><p class="mute">Kept on this device. New files go into the folder in bold.</p><button id="topen">Open a file…</button><button id="tsample">Sample plan</button></div>
+  </nav>
   <section id="view" aria-label="Drawing"><p class="msg">Opening…</p></section>
   <aside>
     <div id="ed" hidden></div>
@@ -172,14 +209,7 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
     <ol id="list"></ol>
   </aside>
 </main>
-<div id="files" class="ov" hidden>
-  <div class="card" role="dialog" aria-label="Your drawings">
-    <div class="ch"><h2>Your drawings</h2><button class="x" id="fx" aria-label="Close">×</button></div>
-    <p class="mute">These are kept in this browser only. Use “Save project” to keep a copy you can open on another device.</p>
-    <ul id="flist"></ul>
-    <div class="fa"><button id="fopen" class="pri">Open a PDF or image…</button><button id="fsample">Open the sample plan</button></div>
-  </div>
-</div>
+<div class="menu" id="rmenu" hidden></div>
 <div id="toast" role="status"></div>
 <input type="file" id="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.json,application/pdf,image/*,application/json">
 
@@ -215,8 +245,8 @@ function toast(t, ms = 2800) {
 const idb = (() => {
   let p;
   const open = () => p || (p = new Promise((res, rej) => {
-    const r = indexedDB.open('plan-markup', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('docs', {keyPath: 'id'}); r.result.createObjectStore('files', {keyPath: 'id'}) };
+    const r = indexedDB.open('plan-markup', 2);
+    r.onupgradeneeded = () => { for (const n of ['docs', 'files', 'folders']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, {keyPath: 'id'}) };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
   const tx = async (store, mode, fn) => {
@@ -238,12 +268,19 @@ function persist() {
   if (!S.doc) return;
   $('#saved').textContent = 'Saving…';
   clearTimeout(pt_);
-  pt_ = setTimeout(async () => {
+  pt_ = setTimeout(saveNow, 400);
+}
+async function saveNow() {
+  clearTimeout(pt_); pt_ = 0;
+  if (!S.doc) return;
+  {
+    const el = $('#saved');
     try {
-      await idb.put('docs', {id: S.doc.id, name: S.doc.name, kind: S.doc.kind, anns: S.anns, pin: S.doc.pin, pages: S.pages.length, updated: Date.now()});
-      $('#saved').textContent = 'Saved in this browser';
-    } catch { $('#saved').textContent = 'Not saved: browser storage is off' }
-  }, 400);
+      await idb.put('docs', {id: S.doc.id, name: S.doc.name, kind: S.doc.kind, anns: S.anns, pin: S.doc.pin, pages: S.pages.length, folder: S.doc.folder || null, updated: Date.now()});
+      el.textContent = 'Saved'; el.title = 'Saved on this device';
+    } catch { el.textContent = 'Not saved'; el.title = 'Not saved: browser storage is off' }
+    renderTree();
+  }
 }
 
 /* ---------- opening documents ---------- */
@@ -260,7 +297,7 @@ async function openFile(f) {
   const id = name + '|' + buf.byteLength;
   let saved = null;
   try { saved = await idb.get('docs', id) } catch {}
-  const ok = await load({id, name, kind, bytes: buf, anns: saved?.anns || [], pin: saved?.pin || 0});
+  const ok = await load({id, name: saved?.name || name, kind, bytes: buf, anns: saved?.anns || [], pin: saved?.pin || 0, folder: saved ? saved.folder || null : S.folder});
   if (!ok) return;
   if (saved?.anns?.length) toast(`Welcome back: ${saved.anns.length} markups restored.`);
   try { await idb.put('files', {id, bytes: buf}) } catch {}
@@ -285,7 +322,9 @@ async function openProject(j) {
   const name = String(j.name || 'drawing');
   const id = name + '|' + bytes.byteLength;
   const anns = (Array.isArray(j.anns) ? j.anns : []).map(clean).filter(Boolean);
-  const ok = await load({id, name, kind, bytes, anns, pin: num(j.pin) || anns.reduce((m, a) => Math.max(m, a.n || 0), 0)});
+  let saved = null;
+  try { saved = await idb.get('docs', id) } catch {}
+  const ok = await load({id, name, kind, bytes, anns, folder: saved ? saved.folder || null : S.folder, pin: num(j.pin) || anns.reduce((m, a) => Math.max(m, a.n || 0), 0)});
   if (!ok) return;
   try { await idb.put('files', {id, bytes}) } catch {}
   persist();
@@ -294,6 +333,7 @@ async function openProject(j) {
 
 async function load(d) {
   closeTB();
+  if (pt_) await saveNow();
   if (pdf) { pdf.destroy(); pdf = null }
   if (imgURL) { URL.revokeObjectURL(imgURL); imgURL = null }
   view.innerHTML = '<p class="msg">Opening…</p>';
@@ -320,8 +360,13 @@ async function load(d) {
   }
   S.doc = d; S.anns = d.anns; S.pages = pages; S.undo = []; S.redo = []; S.sel = null;
   if (d.id !== 'sample') lsSet('pm-last', d.id); else lsSet('pm-last', 'sample');
-  build(); fit();
+  build(); fit(); renderTree();
   return true;
+}
+
+function docTitle() {
+  const s = S.doc.id === 'sample';
+  $('#dname').innerHTML = `<b>${esc(S.doc.name)}</b>${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}`;
 }
 
 /* ---------- page layout & rendering ---------- */
@@ -345,8 +390,7 @@ function build() {
     if (S.doc.kind === 'image') { const im = new Image(); im.src = imgURL; im.alt = ''; im.draggable = false; pg.sheet.append(im) }
     view.append(el); io.observe(el);
   });
-  const s = S.doc.id === 'sample';
-  $('#dname').innerHTML = `<b>${esc(S.doc.name)}</b>${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}`;
+  docTitle();
   $('#saved').textContent = '';
   refresh();
 }
@@ -777,36 +821,184 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === ' ') { space = false; document.body.classList.remove('pan') } });
 
-/* ---------- files panel ---------- */
+/* ---------- drawings & folders tree ---------- */
 const picker = $('#file');
 const pick = () => { picker.value = ''; picker.click() };
-picker.addEventListener('change', () => { const f = picker.files[0]; if (f) { $('#files').hidden = true; openFile(f) } });
-$('#bopen').onclick = pick; $('#fopen').onclick = pick;
-$('#fsample').onclick = () => { $('#files').hidden = true; loadSample() };
-$('#fx').onclick = () => { $('#files').hidden = true };
-$('#files').addEventListener('click', e => { if (e.target.id === 'files') $('#files').hidden = true });
-$('#bfiles').onclick = async () => {
-  let docs = [];
-  try { docs = (await idb.all('docs')).sort((a, b) => b.updated - a.updated) } catch {}
-  $('#flist').innerHTML = docs.length ? docs.map(d => `<li data-id="${esc(d.id)}"><div><b>${esc(d.name)}</b><small>${d.pages || 1} page${d.pages > 1 ? 's' : ''} · ${(d.anns || []).length} markups · ${new Date(d.updated).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'})}</small></div><button data-a="open">Open</button><button data-a="del" aria-label="Remove ${esc(d.name)}">Remove</button></li>`).join('')
-    : '<li><div class="mute">No drawings yet.</div></li>';
-  $('#files').hidden = false;
+picker.addEventListener('change', () => { const f = picker.files[0]; if (f) { closeTree(); openFile(f) } });
+$('#bopen').onclick = pick; $('#topen').onclick = pick;
+$('#tsample').onclick = () => { closeTree(); loadSample() };
+
+const L = {docs: [], folders: []};
+const ICON = {
+  chev: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>'
 };
-$('#flist').addEventListener('click', async e => {
-  const b = e.target.closest('button'), li = e.target.closest('li'); if (!b || !li) return;
-  const id = li.dataset.id;
-  if (b.dataset.a === 'del') {
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Remove for good?'; return }
-    try { await idb.del('docs', id); await idb.del('files', id) } catch {}
-    li.remove(); return;
-  }
-  $('#files').hidden = true;
-  if (id === 'sample') return loadSample();
+S.folder = lsGet('pm-folder') || null;
+let renaming = null;
+
+const wideTree = () => matchMedia('(min-width: 1200px)').matches;
+const treeShown = () => wideTree() ? !document.body.classList.contains('notree') : document.body.classList.contains('tree');
+function showTree(on) {
+  if (wideTree()) { document.body.classList.toggle('notree', !on); lsSet('pm-tree', on ? '1' : '0'); requestAnimationFrame(refit) }
+  else document.body.classList.toggle('tree', on);
+  $('#btree').setAttribute('aria-expanded', treeShown());
+}
+function closeTree() { if (!wideTree()) showTree(false) }
+if (lsGet('pm-tree') === '0') document.body.classList.add('notree');
+$('#btree').onclick = () => showTree(!treeShown());
+$('#bfiles').onclick = () => showTree(true);
+$('#tclose').onclick = () => showTree(false);
+
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'});
+const folderOf = id => L.folders.find(f => f.id === id);
+const kids = pid => L.folders.filter(f => (folderOf(f.parent) ? f.parent : null) === pid).sort(byName);
+const docsIn = pid => L.docs.filter(d => (folderOf(d.folder) ? d.folder : null) === pid).sort(byName);
+const countIn = pid => docsIn(pid).length + kids(pid).reduce((n, k) => n + countIn(k.id), 0);
+function setActive(id) { S.folder = id || null; lsSet('pm-folder', S.folder || '') }
+
+async function renderTree() {
+  if (renaming && $('#tlist input')) return;
+  try { [L.docs, L.folders] = await Promise.all([idb.all('docs'), idb.all('folders')]) } catch { L.docs = []; L.folders = [] }
+  L.docs = L.docs.filter(d => d.id !== 'sample');
+  if (S.folder && !folderOf(S.folder)) setActive(null);
+  const pad = dep => `style="padding-left:${dep * 16 + 4}px"`;
+  const label = (id, text, sub) => renaming === id
+    ? `<input value="${esc(text)}" aria-label="New name" enterkeyhint="done">`
+    : `<span class="tn">${esc(text)}${sub ? `<small>${sub}</small>` : ''}</span>`;
+  const branch = (pid, dep) => kids(pid).map(f => `<li class="fd${f.open ? ' open' : ''}" role="treeitem" aria-expanded="${!!f.open}" data-f="${esc(f.id)}"><div class="tr${S.folder === f.id ? ' act' : ''}" tabindex="0" ${pad(dep)}><span class="tv">${ICON.chev}</span><span class="ti">${ICON.folder}</span>${label(f.id, f.name)}<span class="tc">${countIn(f.id) || ''}</span><button class="tm" aria-label="Options for folder ${esc(f.name)}">⋯</button></div><ul role="group">${branch(f.id, dep + 1)}</ul></li>`).join('')
+    + docsIn(pid).map(d => { const n = (d.anns || []).length; return `<li class="dc" role="treeitem" data-d="${esc(d.id)}"><div class="tr${S.doc?.id === d.id ? ' cur' : ''}" tabindex="0" draggable="true" ${pad(dep)}><span class="tv"></span><span class="ti">${ICON.file}</span>${label(d.id, d.name, `${n} markup${n === 1 ? '' : 's'}`)}<button class="tm" aria-label="Options for ${esc(d.name)}">⋯</button></div></li>` }).join('');
+  $('#tlist').innerHTML = `<li class="rt" role="treeitem" data-f=""><div class="tr${!S.folder ? ' act' : ''}" tabindex="0" ${pad(0)}><span class="ti">${ICON.home}</span><span class="tn">All drawings</span><span class="tc">${L.docs.length || ''}</span></div></li>`
+    + (L.docs.length || L.folders.length ? branch(null, 1) : '<li class="tempty">No drawings yet. Open a PDF or image and it will appear here.</li>');
+  const inp = $('#tlist input');
+  if (inp) { inp.focus(); inp.select() }
+}
+
+async function openDoc(id) {
+  closeTree();
+  if (S.doc?.id === id) return;
   try {
     const m = await idb.get('docs', id), f = await idb.get('files', id);
-    if (m && f) await load({...m, bytes: f.bytes}); else toast('That file is missing from this browser. Open it again to restore its notes.');
+    if (m && f) await load({...m, bytes: f.bytes}); else toast('That file is missing from this device. Open it again to restore its notes.');
   } catch { toast('Couldn’t open that drawing.') }
+}
+async function newFolder(parent) {
+  const p = folderOf(parent);
+  if (p && !p.open) { p.open = true; try { await idb.put('folders', p) } catch {} }
+  const f = {id: 'f' + uid(), name: 'New folder', parent: p ? p.id : null, open: true};
+  try { await idb.put('folders', f) } catch { return toast('Folders can’t be saved: browser storage is off.') }
+  setActive(f.id); renaming = f.id; renderTree();
+}
+async function finishRename(inp, ok) {
+  const id = renaming; renaming = null;
+  if (!id) return;
+  const v = inp.value.trim().slice(0, 120);
+  if (ok && v) {
+    try {
+      const f = folderOf(id);
+      if (f) { f.name = v; await idb.put('folders', f) }
+      else {
+        const d = await idb.get('docs', id);
+        if (d) { d.name = v; await idb.put('docs', d) }
+        if (S.doc?.id === id) { S.doc.name = v; docTitle() }
+      }
+    } catch {}
+  }
+  renderTree();
+}
+async function moveDoc(id, fid) {
+  fid = folderOf(fid) ? fid : null;
+  try {
+    const d = await idb.get('docs', id); if (!d) return;
+    d.folder = fid; await idb.put('docs', d);
+    if (S.doc?.id === id) S.doc.folder = fid;
+    for (let f = folderOf(fid); f; f = folderOf(f.parent)) if (!f.open) { f.open = true; await idb.put('folders', f) }
+  } catch {}
+  renderTree();
+  toast(`Moved to ${folderOf(fid)?.name || 'All drawings'}.`);
+}
+async function delFolder(id) {
+  const f = folderOf(id); if (!f) return;
+  const up = folderOf(f.parent) ? f.parent : null;
+  try {
+    for (const k of L.folders.filter(x => x.parent === id)) { k.parent = up; await idb.put('folders', k) }
+    for (const d of L.docs.filter(x => x.folder === id)) { d.folder = up; await idb.put('docs', d) }
+    await idb.del('folders', id);
+  } catch {}
+  if (S.doc?.folder === id) S.doc.folder = up;
+  if (S.folder === id) setActive(up);
+  renderTree();
+  toast(`Folder deleted. What was in it moved to ${folderOf(up)?.name || 'All drawings'}.`);
+}
+async function removeDoc(id) {
+  try { await idb.del('docs', id); await idb.del('files', id) } catch {}
+  if (S.doc?.id === id) { clearTimeout(pt_); pt_ = 0; lsSet('pm-last', ''); await loadSample() }
+  renderTree();
+}
+
+const rmenu = $('#rmenu');
+function rowMenu(btn, html, ctx) {
+  rmenu.innerHTML = html; Object.assign(rmenu.dataset, ctx); rmenu.hidden = false;
+  const r = btn.getBoundingClientRect(), mh = rmenu.offsetHeight, mw = rmenu.offsetWidth;
+  rmenu.style.right = 'auto';
+  rmenu.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.right - mw)) + 'px';
+  rmenu.style.top = (r.bottom + mh + 8 > innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+const B = (a, t, cls = '') => `<button data-a="${a}"${cls ? ` class="${cls}"` : ''}>${t}</button>`;
+function moveMenu(btn, id) {
+  const d = L.docs.find(x => x.id === id), cur = folderOf(d?.folder) ? d.folder : null;
+  const opts = [], walk = (pid, dep) => kids(pid).forEach(f => { opts.push([f.id, f.name, dep]); walk(f.id, dep + 1) });
+  walk(null, 0);
+  rowMenu(btn, `<div class="mh">Move to</div>` + [['', 'All drawings', 0], ...opts.map(([i, n, dep]) => [i, n, dep + 1])].map(([i, n, dep]) =>
+    `<button data-a="to" data-to="${esc(i)}" style="padding-left:${12 + dep * 16}px"${(i || null) === cur ? ' aria-current="true" disabled' : ''}>${esc(n)}${(i || null) === cur ? ' (here now)' : ''}</button>`).join('')
+    + (opts.length ? '' : B('nf', '+ New folder')), {kind: 'doc', id});
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#rmenu,.tm')) rmenu.hidden = true }, true);
+
+rmenu.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const {kind, id} = rmenu.dataset, a = b.dataset.a;
+  if (a === 'move') return moveMenu($(`#tlist [data-d="${CSS.escape(id)}"] .tm`) || b, id);
+  if (a === 'delf' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete the folder'; return }
+  if (a === 'deld' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to remove it and its notes'; return }
+  rmenu.hidden = true;
+  if (a === 'sub') newFolder(id);
+  if (a === 'ren') { renaming = id; renderTree() }
+  if (a === 'delf') delFolder(id);
+  if (a === 'deld') removeDoc(id);
+  if (a === 'to') moveDoc(id, b.dataset.to || null);
+  if (a === 'nf') { await newFolder(null); const f = renaming; if (f) { const d = await idb.get('docs', id); if (d) { d.folder = f; await idb.put('docs', d); if (S.doc?.id === id) S.doc.folder = f } } }
 });
+
+$('#bnf').onclick = () => newFolder(S.folder);
+const tlist = $('#tlist');
+tlist.addEventListener('click', async e => {
+  if (e.target.closest('input')) return;
+  const li = e.target.closest('li[data-f],li[data-d]'); if (!li) return;
+  const m = e.target.closest('.tm');
+  if (li.dataset.d) {
+    const id = li.dataset.d;
+    if (m) return rowMenu(m, B('ren', 'Rename') + B('move', 'Move to folder…') + B('deld', 'Remove from this device', 'warn'), {kind: 'doc', id});
+    return openDoc(id);
+  }
+  const id = li.dataset.f || null, f = folderOf(id);
+  if (m && f) return rowMenu(m, B('sub', 'New folder inside') + B('ren', 'Rename') + B('delf', 'Delete folder (drawings move out)', 'warn'), {kind: 'folder', id});
+  if (f && (S.folder === id || !f.open || e.target.closest('.tv'))) { f.open = !f.open; try { await idb.put('folders', f) } catch {} }
+  setActive(id); renderTree();
+});
+tlist.addEventListener('keydown', e => {
+  const inp = e.target.closest('input');
+  if (inp) { e.stopPropagation(); if (e.key === 'Enter') finishRename(inp, true); if (e.key === 'Escape') finishRename(inp, false); return }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tr')) { e.preventDefault(); e.stopPropagation(); e.target.click() }
+});
+tlist.addEventListener('focusout', e => { if (e.target.matches('input')) finishRename(e.target, true) });
+/* drag a drawing onto a folder (mouse) */
+tlist.addEventListener('dragstart', e => { const li = e.target.closest('li[data-d]'); if (li) { e.dataTransfer.setData('text/x-plan-doc', li.dataset.d); e.dataTransfer.effectAllowed = 'move' } });
+const dropRow = e => e.dataTransfer?.types.includes('text/x-plan-doc') && e.target.closest('li[data-f]')?.querySelector(':scope>.tr');
+tlist.addEventListener('dragover', e => { const r = dropRow(e); tlist.querySelectorAll('.drop').forEach(x => x !== r && x.classList.remove('drop')); if (r) { e.preventDefault(); r.classList.add('drop') } });
+tlist.addEventListener('dragleave', e => { if (!tlist.contains(e.relatedTarget)) tlist.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')) });
+tlist.addEventListener('drop', e => { const r = dropRow(e); if (!r) return; e.preventDefault(); r.classList.remove('drop'); moveDoc(e.dataTransfer.getData('text/x-plan-doc'), r.parentElement.dataset.f || null) });
 
 /* ---------- exports ---------- */
 const base = () => S.doc.name.replace(/\.[a-z0-9]+$/i, '').replace(/[\\/:*?"<>|]+/g, '-');
@@ -1058,6 +1250,7 @@ $('#menu').addEventListener('click', e => { if (e.target.closest('button')) $('#
 $('#bnotes').onclick = () => document.body.classList.toggle('notes');
 $('#nclose').onclick = () => document.body.classList.remove('notes');
 setStylus(S.stylus, true);
+$('#btree').setAttribute('aria-expanded', treeShown());
 
 /* rotation / window resize: refit if the drawing was fitted, otherwise keep the zoom and re-render */
 let rsz = 0;
@@ -1065,12 +1258,17 @@ addEventListener('resize', () => {
   clearTimeout(rsz);
   rsz = setTimeout(() => {
     if (!narrow()) document.body.classList.remove('notes');
-    $('#menu').hidden = true;
-    if (!S.pages.length) return;
-    if (S.fitted) { const f = view.scrollTop / Math.max(1, view.scrollHeight); fit(); view.scrollTop = f * view.scrollHeight }
-    else S.pages.forEach(p => p.vis && paint(p));
+    if (wideTree()) document.body.classList.remove('tree');
+    $('#btree').setAttribute('aria-expanded', treeShown());
+    $('#menu').hidden = true; rmenu.hidden = true;
+    refit();
   }, 150);
 });
+function refit() {
+  if (!S.pages.length) return;
+  if (S.fitted) { const f = view.scrollTop / Math.max(1, view.scrollHeight); fit(); view.scrollTop = f * view.scrollHeight }
+  else S.pages.forEach(p => p.vis && paint(p));
+}
 window.claude?.hot?.snapshot?.(() => ({id: S.doc?.id, zoom: S.zoom, sl: view.scrollLeft, st: view.scrollTop, tool: S.tool}));
 
 async function start(d = {}) {

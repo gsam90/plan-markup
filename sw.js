@@ -1,7 +1,7 @@
 // Offline support for Plan markup.
 // The app page is fetched fresh when online (so updates arrive) and served from cache when offline.
 // Libraries and fonts are cached the first time they load.
-const CACHE = 'plan-markup-v1';
+const CACHE = 'plan-markup-v2';
 const CORE = [
   './',
   './index.html',
