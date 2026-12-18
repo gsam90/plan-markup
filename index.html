@@ -68,7 +68,13 @@ body.notree #tree{display:none}
 .tr{display:flex;align-items:center;gap:6px;min-height:44px;border-radius:8px;padding-right:2px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .tr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .tr.cur{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.tr.act .tn{font-weight:700}
+.tr.act{box-shadow:inset 3px 0 var(--acc)}
+.fd>.tr .tn{font-weight:650}
+.fd.open{background:color-mix(in srgb,#c08a12 9%,transparent);border-radius:10px;margin:3px 0;padding-bottom:4px}
+#tlist .fd>ul{margin-left:15px;padding-left:6px;border-left:2px solid color-mix(in srgb,#c08a12 70%,transparent)}
+.tsec{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:14px 8px 4px}
+.tnone{font-size:13px;font-style:italic;color:var(--mute);padding:8px 8px 8px 30px}
+.crumb{color:#8f887e}
 .tr.drop{outline:2px dashed var(--acc);outline-offset:-2px}
 .tv{width:20px;flex:none;display:grid;place-items:center;color:var(--mute);transition:transform .15s}
 .tv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -196,7 +202,7 @@ textarea#edt{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:8px 10
   <nav id="tree" aria-label="Drawings and folders">
     <div class="th"><h2>Drawings</h2><button id="bnf" title="New folder">+ Folder</button><button class="x" id="tclose" aria-label="Hide drawings">×</button></div>
     <ul id="tlist" role="tree" aria-label="Folders and drawings"></ul>
-    <div class="tf"><p class="mute">Kept on this device. New files go into the folder in bold.</p><button id="topen">Open a file…</button><button id="tsample">Sample plan</button></div>
+    <div class="tf"><p class="mute">Kept on this device. New files go into the folder marked with the red bar.</p><button id="topen">Open a file…</button><button id="tsample">Sample plan</button></div>
   </nav>
   <section id="view" aria-label="Drawing"><p class="msg">Opening…</p></section>
   <aside>
@@ -366,7 +372,9 @@ async function load(d) {
 
 function docTitle() {
   const s = S.doc.id === 'sample';
-  $('#dname').innerHTML = `<b>${esc(S.doc.name)}</b>${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}`;
+  const path = [];
+  for (let f = L.folders.find(x => x.id === S.doc.folder); f && path.length < 20; f = L.folders.find(x => x.id === f.parent)) path.unshift(f.name);
+  $('#dname').innerHTML = `${path.length ? `<span class="crumb">${path.map(esc).join(' › ')} › </span>` : ''}<b>${esc(S.doc.name)}</b>${s ? ' · sample drawing and notes' : ''} · ${S.pages.length} page${S.pages.length > 1 ? 's' : ''}`;
 }
 
 /* ---------- page layout & rendering ---------- */
@@ -863,14 +871,16 @@ async function renderTree() {
   try { [L.docs, L.folders] = await Promise.all([idb.all('docs'), idb.all('folders')]) } catch { L.docs = []; L.folders = [] }
   L.docs = L.docs.filter(d => d.id !== 'sample');
   if (S.folder && !folderOf(S.folder)) setActive(null);
-  const pad = dep => `style="padding-left:${dep * 16 + 4}px"`;
+  const pad = () => 'style="padding-left:4px"';
   const label = (id, text, sub) => renaming === id
     ? `<input value="${esc(text)}" aria-label="New name" enterkeyhint="done">`
     : `<span class="tn">${esc(text)}${sub ? `<small>${sub}</small>` : ''}</span>`;
-  const branch = (pid, dep) => kids(pid).map(f => `<li class="fd${f.open ? ' open' : ''}" role="treeitem" aria-expanded="${!!f.open}" data-f="${esc(f.id)}"><div class="tr${S.folder === f.id ? ' act' : ''}" tabindex="0" ${pad(dep)}><span class="tv">${ICON.chev}</span><span class="ti">${ICON.folder}</span>${label(f.id, f.name)}<span class="tc">${countIn(f.id) || ''}</span><button class="tm" aria-label="Options for folder ${esc(f.name)}">⋯</button></div><ul role="group">${branch(f.id, dep + 1)}</ul></li>`).join('')
+  const branch = (pid, dep) => kids(pid).map(f => `<li class="fd${f.open ? ' open' : ''}" role="treeitem" aria-expanded="${!!f.open}" data-f="${esc(f.id)}"><div class="tr${S.folder === f.id ? ' act' : ''}" tabindex="0" ${pad(dep)}><span class="tv">${ICON.chev}</span><span class="ti">${ICON.folder}</span>${label(f.id, f.name)}<span class="tc">${countIn(f.id) || ''}</span><button class="tm" aria-label="Options for folder ${esc(f.name)}">⋯</button></div><ul role="group">${branch(f.id, dep + 1) || '<li class="tnone">Empty folder</li>'}</ul></li>`).join('')
+    + (pid === null && kids(null).length && docsIn(null).length ? '<li class="tsec" role="presentation">Not in a folder</li>' : '')
     + docsIn(pid).map(d => { const n = (d.anns || []).length; return `<li class="dc" role="treeitem" data-d="${esc(d.id)}"><div class="tr${S.doc?.id === d.id ? ' cur' : ''}" tabindex="0" draggable="true" ${pad(dep)}><span class="tv"></span><span class="ti">${ICON.file}</span>${label(d.id, d.name, `${n} markup${n === 1 ? '' : 's'}`)}<button class="tm" aria-label="Options for ${esc(d.name)}">⋯</button></div></li>` }).join('');
   $('#tlist').innerHTML = `<li class="rt" role="treeitem" data-f=""><div class="tr${!S.folder ? ' act' : ''}" tabindex="0" ${pad(0)}><span class="ti">${ICON.home}</span><span class="tn">All drawings</span><span class="tc">${L.docs.length || ''}</span></div></li>`
     + (L.docs.length || L.folders.length ? branch(null, 1) : '<li class="tempty">No drawings yet. Open a PDF or image and it will appear here.</li>');
+  if (S.doc) docTitle();
   const inp = $('#tlist input');
   if (inp) { inp.focus(); inp.select() }
 }
