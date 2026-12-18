@@ -849,7 +849,7 @@ function renderEditor() {
     $('#edd').checked = a.done; return;
   }
   ed.hidden = false; ed.dataset.id = a.id; edCommitted = false;
-  ed.innerHTML = `<div class="eh"><strong>${LABEL[a.type]}${R.get(a.id) ? ' ' + esc(R.get(a.id)) : ''}</strong><span>${S.pages.length > 1 ? 'Page ' + (a.page + 1) : ''}</span><button class="x" id="edx" aria-label="Close">×</button></div>
+  ed.innerHTML = `<div class="eh"><strong>${LABEL[a.type]}${R.get(a.id) ? ' ' + esc(R.get(a.id)) : ''}</strong><span>${S.pages.length > 1 ? 'Page ' + (a.page + 1) : ''}</span><button class="x" id="edx" aria-label="Close note">×</button></div>
     <textarea id="edt" rows="4" placeholder="${a.type === 'text' ? 'Text shown on the drawing' : 'Write a note…'}" aria-label="Note"></textarea>
     <div class="er"><div class="sws">${COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === a.color}"></button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="edd" ${a.done ? 'checked' : ''}> Done</label><button class="del" id="eddel">Delete</button></div>`;
@@ -866,7 +866,7 @@ $('#ed').addEventListener('click', e => {
   if (sw) { commit(); a.color = sw.dataset.c; refresh(); persist() }
   else if (e.target.id === 'edd') { commit(); a.done = e.target.checked; refresh(); persist() }
   else if (e.target.id === 'eddel') removeAnn(a.id);
-  else if (e.target.id === 'edx') select(null);
+  else if (e.target.id === 'edx') { document.activeElement?.blur(); select(null); openNotes(false) }
 });
 
 /* ---------- keyboard ---------- */
